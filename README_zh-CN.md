@@ -63,8 +63,6 @@ Iro 是一个基于 Rust 开发的文件归档工具，包含核心库、命令�
 cargo build --release
 ```
 
-**注意**: 构建过程会生成核心逻辑的动态链接库 (Windows 上为 `iro_core.dll`)。请确保该文件与可执行文件 (`iro-cli.exe`, `Iro.exe`) 位于同一目录，否则程序无法运行。
-
 在开发模式下运行桌面应用:
 
 ```bash

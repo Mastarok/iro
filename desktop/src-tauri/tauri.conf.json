@@ -52,12 +52,6 @@
         ],
         "displayLanguageSelector": true
       }
-    },
-    "resources": [
-      "../../LICENSE",
-      "../../README_zh-CN.md",
-      "../../target/release/iro-cli.exe",
-      "../../target/release/iro_core.dll"
-    ]
+    }
   }
 }
