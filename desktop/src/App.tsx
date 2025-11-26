@@ -212,15 +212,15 @@ function App() {
     <div className="flex h-screen bg-background text-foreground font-sans overflow-hidden">
       <Toaster />
       {/* Sidebar */}
-      <aside className="w-64 border-r border-border bg-muted/30 flex flex-col">
-        <div className="p-6 flex items-center gap-2 border-b border-border/50">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
+      <aside className="w-16 md:w-64 border-r border-border bg-muted/30 flex flex-col transition-all duration-300">
+        <div className="p-4 md:p-6 flex items-center justify-center md:justify-start gap-2 border-b border-border/50">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground shrink-0">
             <Archive className="w-5 h-5" />
           </div>
-          <span className="font-bold text-lg tracking-tight">{t.appTitle}</span>
+          <span className="font-bold text-lg tracking-tight hidden md:block">{t.appTitle}</span>
         </div>
 
-        <nav className="flex-1 p-4 space-y-2">
+        <nav className="flex-1 p-2 md:p-4 space-y-2">
           <SidebarItem
             icon={<Archive size={20} />}
             label={t.archive}
@@ -241,13 +241,13 @@ function App() {
           />
         </nav>
 
-        <div className="p-4 border-t border-border/50 text-xs text-muted-foreground text-center">
+        <div className="p-4 border-t border-border/50 text-xs text-muted-foreground text-center hidden md:block">
           v0.1.0
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col relative">
+      <main className="flex-1 flex flex-col relative min-w-0 overflow-hidden">
         {isDragging && (
           <div className="absolute inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center border-2 border-primary border-dashed m-4 rounded-xl">
             <div className="text-center">
@@ -257,10 +257,10 @@ function App() {
           </div>
         )}
         {activeTab === 'archive' && (
-          <div className="flex-1 flex flex-col p-8">
-            <header className="mb-8">
-              <h1 className="text-2xl font-bold mb-2">{t.createArchive}</h1>
-              <p className="text-muted-foreground">{t.createArchiveDesc}</p>
+          <div className="flex-1 flex flex-col p-4 md:p-8 overflow-y-auto">
+            <header className="mb-6 md:mb-8">
+              <h1 className="text-xl md:text-2xl font-bold mb-2">{t.createArchive}</h1>
+              <p className="text-sm md:text-base text-muted-foreground">{t.createArchiveDesc}</p>
             </header>
 
             {loading && progress.total > 0 && (
@@ -280,7 +280,7 @@ function App() {
 
             {files.length === 0 ? (
               <div
-                className="flex-1 border-2 border-dashed border-muted-foreground/25 rounded-xl flex flex-col items-center justify-center p-12 transition-colors hover:border-primary/50 hover:bg-muted/20"
+                className="flex-1 border-2 border-dashed border-muted-foreground/25 rounded-xl flex flex-col items-center justify-center p-8 md:p-12 transition-colors hover:border-primary/50 hover:bg-muted/20 min-h-[200px]"
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
               >
@@ -297,7 +297,7 @@ function App() {
                 </button>
               </div>
             ) : (
-              <div className="flex-1 border border-border rounded-xl overflow-hidden flex flex-col">
+              <div className="flex-1 border border-border rounded-xl overflow-hidden flex flex-col min-h-[200px]">
                 <div className="flex-1 overflow-auto p-4 space-y-2">
                   {files.map((file, i) => (
                     <div key={i} className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg group">
@@ -334,7 +334,7 @@ function App() {
               </div>
             )}
 
-            <div className="mt-8 grid grid-cols-2 gap-6">
+            <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-medium">{t.passwordProtection}</label>
                 <input
@@ -363,10 +363,10 @@ function App() {
         )}
 
         {activeTab === 'extract' && (
-          <div className="flex-1 flex flex-col p-8">
-            <header className="mb-8">
-              <h1 className="text-2xl font-bold mb-2">{t.extractArchive}</h1>
-              <p className="text-muted-foreground">{t.extractArchiveDesc}</p>
+          <div className="flex-1 flex flex-col p-4 md:p-8 overflow-y-auto">
+            <header className="mb-6 md:mb-8">
+              <h1 className="text-xl md:text-2xl font-bold mb-2">{t.extractArchive}</h1>
+              <p className="text-sm md:text-base text-muted-foreground">{t.extractArchiveDesc}</p>
             </header>
 
             {loading && progress.total > 0 && (
@@ -446,14 +446,14 @@ function App() {
         )}
 
         {activeTab === 'settings' && (
-          <div className="flex-1 flex flex-col p-8">
-            <header className="mb-8">
-              <h1 className="text-2xl font-bold mb-2">{t.settings}</h1>
-              <p className="text-muted-foreground">{t.settings}</p>
+          <div className="flex-1 flex flex-col p-4 md:p-8 overflow-y-auto">
+            <header className="mb-6 md:mb-8">
+              <h1 className="text-xl md:text-2xl font-bold mb-2">{t.settings}</h1>
+              <p className="text-sm md:text-base text-muted-foreground">{t.settings}</p>
             </header>
 
-            <div className="space-y-6 max-w-2xl">
-              <div className="p-6 border border-border rounded-xl bg-card space-y-4">
+            <div className="space-y-4 md:space-y-6 max-w-2xl">
+              <div className="p-4 md:p-6 border border-border rounded-xl bg-card space-y-4">
                 <h3 className="font-medium text-lg">{t.general}</h3>
 
                 <div className="flex items-center justify-between">
@@ -484,7 +484,7 @@ function App() {
                 </div>
               </div>
 
-              <div className="p-6 border border-border rounded-xl bg-card space-y-4">
+              <div className="p-4 md:p-6 border border-border rounded-xl bg-card space-y-4">
                 <h3 className="font-medium text-lg">{t.compressionLevel}</h3>
 
                 <div className="flex items-center justify-between">
@@ -524,14 +524,15 @@ function SidebarItem({ icon, label, active, onClick }: SidebarItemProps) {
     <button
       onClick={onClick}
       className={cn(
-        "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+        "w-full flex items-center justify-center md:justify-start gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
         active
           ? "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-muted hover:text-foreground"
       )}
+      title={label}
     >
       {icon}
-      {label}
+      <span className="hidden md:inline">{label}</span>
     </button>
   );
 }
