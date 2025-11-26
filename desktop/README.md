@@ -1,16 +1,48 @@
-# React + Vite
+# Iro Desktop
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, cross-platform desktop interface for Iro Archiver, built with Tauri v2 and React.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Core**: Tauri v2 (Rust)
+- **Frontend**: React 19
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4
+- **Icons**: Lucide React
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Modern UI**: Clean, responsive interface with a sidebar layout.
+- **Theme Support**: Fully supports Light, Dark, and System-preferred themes.
+- **Drag & Drop**: Easily add files by dragging them into the window.
+- **Secure**: Password protection using ChaCha20Poly1305 encryption.
+- **Native Performance**: Powered by Rust for near-native speed.
 
-## Expanding the ESLint configuration
+## Development Setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. **Install Dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Run in Development Mode**:
+   This will start the Vite dev server and the Tauri window.
+   ```bash
+   npm run tauri dev
+   ```
+
+## Building for Production
+
+To create a standalone installer (e.g., `setup.exe` on Windows):
+
+```bash
+npm run tauri build
+```
+
+The output will be located in `src-tauri/target/release/bundle/`.
+
+## Configuration
+
+- **Tauri Config**: `src-tauri/tauri.conf.json`
+- **Frontend Entry**: `src/main.tsx`
+- **Main Component**: `src/App.tsx`

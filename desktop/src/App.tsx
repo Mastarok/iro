@@ -18,6 +18,7 @@ interface DragDropPayload {
 }
 
 type Language = 'en' | 'zh';
+type Theme = 'system' | 'light' | 'dark';
 
 function App() {
   const [activeTab, setActiveTab] = useState<'archive' | 'extract' | 'settings'>('archive');
@@ -27,6 +28,7 @@ function App() {
   const [compressionLevel, setCompressionLevel] = useState(() => localStorage.getItem('compressionLevel') || 'normal');
   const [loading, setLoading] = useState(false);
   const [language, setLanguage] = useState<Language>(() => (localStorage.getItem('language') as Language) || 'en');
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('theme') as Theme) || 'system');
   const [progress, setProgress] = useState<ProgressPayload>({ current: 0, total: 0, message: '' });
   const [isDragging, setIsDragging] = useState(false);
 
@@ -37,6 +39,29 @@ function App() {
   useEffect(() => {
     localStorage.setItem('language', language);
   }, [language]);
+
+  useEffect(() => {
+    localStorage.setItem('theme', theme);
+
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+
+    if (theme === 'system') {
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.classList.add(systemTheme);
+
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleChange = (e: MediaQueryListEvent) => {
+        root.classList.remove('light', 'dark');
+        root.classList.add(e.matches ? 'dark' : 'light');
+      };
+
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    } else {
+      root.classList.add(theme);
+    }
+  }, [theme]);
 
   const t = translations[language];
 
@@ -461,10 +486,14 @@ function App() {
                     <div className="font-medium text-sm">{t.theme}</div>
                     <div className="text-xs text-muted-foreground">{t.selectTheme}</div>
                   </div>
-                  <select className="px-3 py-1.5 rounded-md border border-input bg-background text-sm">
-                    <option>{t.system}</option>
-                    <option>{t.light}</option>
-                    <option>{t.dark}</option>
+                  <select
+                    className="px-3 py-1.5 rounded-md border border-input bg-background text-sm"
+                    value={theme}
+                    onChange={(e) => setTheme(e.target.value as Theme)}
+                  >
+                    <option value="system">{t.system}</option>
+                    <option value="light">{t.light}</option>
+                    <option value="dark">{t.dark}</option>
                   </select>
                 </div>
 

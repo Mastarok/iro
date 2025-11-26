@@ -1,7 +1,7 @@
 {
   "productName": "iro",
   "version": "0.1.0",
-  "identifier": "com.iro.app",
+  "identifier": "com.iro.archiver",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
@@ -25,7 +25,11 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
-    "icon": []
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ]
   }
 }
