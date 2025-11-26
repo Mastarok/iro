@@ -1,0 +1,19 @@
+[package]
+name = "iro-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tar = "0.4"
+zstd = { version = "0.13", features = ["zstdmt"] }
+chacha20poly1305 = "0.10"
+argon2 = "0.5"
+rand = "0.8"
+obfstr = "0.4"
+walkdir = "2.4"
+anyhow = "1.0"
+console = "0.16.1"
+sha2 = "0.10"
+base64 = "0.22.1"
+zeroize = { version = "1.7", features = ["derive"] }
+jwalk = "0.8.1"
