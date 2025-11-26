@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ReactNode } from 'react';
 import { Archive, Download, Settings, FileArchive, FolderOpen, X, Loader2 } from 'lucide-react';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { invoke } from '@tauri-apps/api/core';
@@ -7,16 +7,36 @@ import { Toaster, toast } from 'sonner';
 import { cn } from './lib/utils';
 import { translations } from './lib/locales';
 
+interface ProgressPayload {
+  current: number;
+  total: number;
+  message: string;
+}
+
+interface DragDropPayload {
+  paths: string[];
+}
+
+type Language = 'en' | 'zh';
+
 function App() {
-  const [activeTab, setActiveTab] = useState('archive');
-  const [files, setFiles] = useState([]);
-  const [extractArchive, setExtractArchive] = useState(null);
+  const [activeTab, setActiveTab] = useState<'archive' | 'extract' | 'settings'>('archive');
+  const [files, setFiles] = useState<string[]>([]);
+  const [extractArchive, setExtractArchive] = useState<string | null>(null);
   const [password, setPassword] = useState('');
-  const [compressionLevel, setCompressionLevel] = useState('normal');
+  const [compressionLevel, setCompressionLevel] = useState(() => localStorage.getItem('compressionLevel') || 'normal');
   const [loading, setLoading] = useState(false);
-  const [language, setLanguage] = useState('en');
-  const [progress, setProgress] = useState({ current: 0, total: 0, message: '' });
+  const [language, setLanguage] = useState<Language>(() => (localStorage.getItem('language') as Language) || 'en');
+  const [progress, setProgress] = useState<ProgressPayload>({ current: 0, total: 0, message: '' });
   const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('compressionLevel', compressionLevel);
+  }, [compressionLevel]);
+
+  useEffect(() => {
+    localStorage.setItem('language', language);
+  }, [language]);
 
   const t = translations[language];
 
@@ -26,7 +46,7 @@ function App() {
 
     async function setupListeners() {
       const listeners = await Promise.all([
-        listen('progress', (event) => {
+        listen<ProgressPayload>('progress', (event) => {
           setProgress(event.payload);
         }),
         listen('tauri://drag-enter', () => {
@@ -38,8 +58,9 @@ function App() {
         listen('tauri://drag-drop', (event) => {
           setIsDragging(false);
 
-          const payload = event.payload;
-          const droppedPaths = payload.paths ? payload.paths : payload;
+          const payload = event.payload as DragDropPayload | string[];
+          // Handle both possible payload structures (though usually it's { paths: [] } in v2)
+          const droppedPaths = (payload as DragDropPayload).paths ? (payload as DragDropPayload).paths : (payload as string[]);
 
           if (droppedPaths && Array.isArray(droppedPaths) && droppedPaths.length > 0) {
             if (activeTab === 'extract' && droppedPaths.length === 1 && droppedPaths[0].endsWith('.iro')) {
@@ -74,11 +95,11 @@ function App() {
   }, [activeTab]);
 
   // HTML5 Drag and Drop fallback (or visual feedback)
-  const handleDragOver = (e) => {
+  const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     // We rely on tauri://file-drop event for actual paths
   };
@@ -90,7 +111,12 @@ function App() {
         directory: false,
       });
       if (selected) {
-        setFiles(prev => [...prev, ...selected]);
+        // selected can be string[] or null
+        if (Array.isArray(selected)) {
+          setFiles(prev => [...prev, ...selected]);
+        } else if (typeof selected === 'string') {
+          setFiles(prev => [...prev, selected]);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -107,7 +133,7 @@ function App() {
           extensions: ['iro']
         }]
       });
-      if (selected) {
+      if (selected && typeof selected === 'string') {
         setExtractArchive(selected);
       }
     } catch (err) {
@@ -188,10 +214,10 @@ function App() {
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-muted/30 flex flex-col">
         <div className="p-6 flex items-center gap-2 border-b border-border/50">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold">
-            I
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
+            <Archive className="w-5 h-5" />
           </div>
-          <span className="font-semibold text-lg tracking-tight">{t.appTitle}</span>
+          <span className="font-bold text-lg tracking-tight">{t.appTitle}</span>
         </div>
 
         <nav className="flex-1 p-4 space-y-2">
@@ -450,7 +476,7 @@ function App() {
                   <select
                     className="px-3 py-1.5 rounded-md border border-input bg-background text-sm"
                     value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
+                    onChange={(e) => setLanguage(e.target.value as Language)}
                   >
                     <option value="en">English</option>
                     <option value="zh">中文</option>
@@ -466,11 +492,15 @@ function App() {
                     <div className="font-medium text-sm">{t.defaultLevel}</div>
                     <div className="text-xs text-muted-foreground">{t.defaultLevelDesc}</div>
                   </div>
-                  <select className="px-3 py-1.5 rounded-md border border-input bg-background text-sm">
-                    <option>{t.normal}</option>
-                    <option>{t.fast}</option>
-                    <option>{t.best}</option>
-                    <option>{t.store}</option>
+                  <select
+                    className="px-3 py-1.5 rounded-md border border-input bg-background text-sm"
+                    value={compressionLevel}
+                    onChange={(e) => setCompressionLevel(e.target.value)}
+                  >
+                    <option value="normal">{t.normal}</option>
+                    <option value="fast">{t.fast}</option>
+                    <option value="best">{t.best}</option>
+                    <option value="store">{t.store}</option>
                   </select>
                 </div>
               </div>
@@ -482,7 +512,14 @@ function App() {
   );
 }
 
-function SidebarItem({ icon, label, active, onClick }) {
+interface SidebarItemProps {
+  icon: ReactNode;
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}
+
+function SidebarItem({ icon, label, active, onClick }: SidebarItemProps) {
   return (
     <button
       onClick={onClick}

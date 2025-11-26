@@ -9,6 +9,7 @@ use chacha20poly1305::{
 };
 use obfstr::obfstr;
 use rand::{rngs::OsRng, Rng};
+use sha2::{Digest, Sha256};
 use std::cmp::min;
 use std::io::{self, Read, Write};
 use zeroize::{Zeroize, ZeroizeOnDrop};
@@ -19,13 +20,15 @@ const SALT_LEN: usize = 32;
 const NONCE_LEN: usize = 12;
 const MAGIC_LEN: usize = 8;
 
-// 简单的异或混淆，防止直接在二进制中看到明文 Magic
+// 使用 SHA256 哈希的前 8 字节作为 Magic，更加隐蔽且难以伪造
 fn get_magic() -> [u8; 8] {
-    let mut magic = *b"IRO_PACK";
-    let key = 0x5A; // Simple XOR key
-    for b in &mut magic {
-        *b ^= key;
-    }
+    // 使用 obfstr 隐藏原始字符串，防止在二进制中搜索到
+    let mut hasher = Sha256::new();
+    hasher.update(obfstr::obfstr!("IRO_ARCHIVE_MAGIC_SEED_v1").as_bytes());
+    let result = hasher.finalize();
+
+    let mut magic = [0u8; 8];
+    magic.copy_from_slice(&result[0..8]);
     magic
 }
 
