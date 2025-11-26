@@ -12,6 +12,8 @@ cargo build --release -p iro-cli
 
 编译后的二进制文件位于 `../target/release/iro-cli.exe` (Windows) 或 `../target/release/iro-cli` (Unix)。
 
+**注意**: 由于 `iro-core` 被编译为动态链接库，请确保 `iro_core.dll` (Windows)、`libiro_core.so` (Linux) 或 `libiro_core.dylib` (macOS) 与可执行文件位于同一目录，或位于系统的库路径中。
+
 ## 使用方法
 
 ### 压缩文件 (`pack`)

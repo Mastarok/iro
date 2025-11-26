@@ -55,9 +55,9 @@ enum Commands {
         #[arg(short, long)]
         password: Option<String>,
 
-        /// Compression level (1-21), default is 3
-        #[arg(short, long, default_value_t = 3)]
-        level: i32,
+        /// Compression level (store, fast, normal, best) or 1-21
+        #[arg(short, long, default_value = "normal")]
+        level: String,
     },
     /// Unpack an encrypted .iro archive
     Unpack {
@@ -118,8 +118,16 @@ fn main() -> Result<()> {
             level,
         } => {
             let mut pass = get_password(password)?;
+            let level_int = match level.to_lowercase().as_str() {
+                "store" => 1,
+                "fast" => 3,
+                "normal" => 10,
+                "best" => 21,
+                s => s.parse().unwrap_or(3).clamp(1, 21),
+            };
+
             let progress = CliProgress::new();
-            archiver::pack(&[input], &output, &pass, level, Some(&progress))?;
+            archiver::pack(&[input], &output, &pass, level_int, Some(&progress))?;
             progress.pb.finish_with_message("Done!");
             pass.zeroize();
         }

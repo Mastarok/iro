@@ -12,6 +12,8 @@ cargo build --release -p iro-cli
 
 The binary will be available at `../target/release/iro-cli.exe` (Windows) or `../target/release/iro-cli` (Unix).
 
+**Note**: Since `iro-core` is compiled as a dynamic library, you must ensure `iro_core.dll` (Windows), `libiro_core.so` (Linux), or `libiro_core.dylib` (macOS) is in the same directory as the executable or in your system's library path.
+
 ## Usage
 
 ### Compressing Files (`pack`)

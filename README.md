@@ -65,6 +65,8 @@ To build the entire workspace (Core, CLI, and Desktop backend):
 cargo build --release
 ```
 
+**Note**: The build produces a dynamic library for the core logic (`iro_core.dll` on Windows). Ensure this file is present alongside the executables (`iro-cli.exe`, `Iro.exe`) for them to run correctly.
+
 To run the desktop application in development mode:
 
 ```bash

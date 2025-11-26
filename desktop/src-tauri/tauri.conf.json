@@ -1,5 +1,5 @@
 {
-  "productName": "iro",
+  "productName": "Iro",
   "version": "0.1.0",
   "identifier": "com.iro.archiver",
   "build": {
@@ -30,6 +30,34 @@
     ],
     "icon": [
       "icons/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "Secure Encrypted Archiver",
+    "fileAssociations": [
+      {
+        "ext": [
+          "iro"
+        ],
+        "name": "IRO Archive",
+        "description": "IRO Secure Archive",
+        "role": "Editor"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "SimpChinese",
+          "English"
+        ],
+        "displayLanguageSelector": true
+      }
+    },
+    "resources": [
+      "../../LICENSE",
+      "../../README_zh-CN.md",
+      "../../target/release/iro-cli.exe",
+      "../../target/release/iro_core.dll"
     ]
   }
 }
